@@ -1,15 +1,17 @@
-import DataControls from './components/DataControls'
-import NextSteps from './components/NextSteps'
-import { generateNextSteps } from './utils'
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import './App.css'
 import type { Profile, Activity } from './types'
-import { getWeekStart, getMonthStart, generateInsights } from './utils'
+import { getWeekStart, getMonthStart, generateInsights, generateNextSteps } from './utils'
+import Nav from './components/Nav'
 import ProfileComponent from './components/Profile'
 import ActivityLogger from './components/ActivityLogger'
+import DataControls from './components/DataControls'
 import Insights from './components/Insights'
+import NextSteps from './components/NextSteps'
 import Summaries from './components/Summaries'
 import ActivityList from './components/ActivityList'
+
+type View = 'profile' | 'log' | 'history'
 
 const defaultProfile: Profile = {
   background: '',
@@ -20,6 +22,7 @@ const defaultProfile: Profile = {
 export default function App() {
   const [profile, setProfile] = useState<Profile>(defaultProfile)
   const [activities, setActivities] = useState<Activity[]>([])
+  const [view, setView] = useState<View>('profile')
 
   useEffect(() => {
     const savedProfile = localStorage.getItem('pla-profile')
@@ -58,7 +61,12 @@ export default function App() {
     }
   }
 
-  // Weekly
+  const handleImport = (data: { profile: Profile; activities: Activity[] }) => {
+    setProfile(data.profile)
+    setActivities(data.activities)
+  }
+
+  // Calculations
   const weekStart = getWeekStart()
   const thisWeekActivities = activities.filter(a => new Date(a.date) >= weekStart)
   const weeklyTotals = thisWeekActivities.reduce((acc, a) => {
@@ -67,7 +75,6 @@ export default function App() {
   }, {} as Record<string, number>)
   const totalMinutesThisWeek = thisWeekActivities.reduce((sum, a) => sum + a.minutes, 0)
 
-  // Monthly
   const monthStart = getMonthStart()
   const thisMonthActivities = activities.filter(a => new Date(a.date) >= monthStart)
   const monthlyTotals = thisMonthActivities.reduce((acc, a) => {
@@ -77,44 +84,48 @@ export default function App() {
   const totalMinutesThisMonth = thisMonthActivities.reduce((sum, a) => sum + a.minutes, 0)
 
   const insights = generateInsights(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
-
-  // Super simple lightweight 'AI'
   const nextSteps = generateNextSteps(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
-
-  const handleImport = (data: { profile: Profile; activities: Activity[] }) => {
-      setProfile(data.profile)
-      setActivities(data.activities)
-    }
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '32px 20px', fontFamily: 'system-ui, sans-serif', color: '#eee' }}>
-      <h1 style={{ textAlign: 'center', marginBottom: 32 }}>Personal Learning Agent</h1>
+      <h1 style={{ textAlign: 'center', marginBottom: 16 }}>Personal Learning Agent</h1>
+      <Nav current={view} onChange={setView} />
 
-      <ProfileComponent profile={profile} onUpdate={updateProfile} />
-      <ActivityLogger profile={profile} onAdd={addActivity} />
-      <DataControls profile={profile} activities={activities} onImport={handleImport} />
-      <Insights insights={insights} />
-      <NextSteps nextSteps={nextSteps} />
-      <Summaries
-        title="This Week"
-        total={totalMinutesThisWeek}
-        totals={weeklyTotals}
-        emptyMessage="No activities logged this week yet."
-      />
-      <Summaries
-        title="This Month"
-        total={totalMinutesThisMonth}
-        totals={monthlyTotals}
-        emptyMessage="No activities logged this month yet."
-      />
-      <ActivityList
-        activities={activities}
-        profile={profile}
-        onUpdate={updateActivity}
-        onDelete={deleteActivity}
-      />
+      {view === 'profile' && (
+        <>
+          <ProfileComponent profile={profile} onUpdate={updateProfile} />
+          <DataControls profile={profile} activities={activities} onImport={handleImport} />
+        </>
+      )}
+
+      {view === 'log' && (
+        <ActivityLogger profile={profile} onAdd={addActivity} />
+      )}
+
+      {view === 'history' && (
+        <>
+          <Insights insights={insights} />
+          <NextSteps nextSteps={nextSteps} />
+          <Summaries
+            title="This Week"
+            total={totalMinutesThisWeek}
+            totals={weeklyTotals}
+            emptyMessage="No activities logged this week yet."
+          />
+          <Summaries
+            title="This Month"
+            total={totalMinutesThisMonth}
+            totals={monthlyTotals}
+            emptyMessage="No activities logged this month yet."
+          />
+          <ActivityList
+            activities={activities}
+            profile={profile}
+            onUpdate={updateActivity}
+            onDelete={deleteActivity}
+          />
+        </>
+      )}
     </div>
   )
 }
-
-

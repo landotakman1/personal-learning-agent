@@ -1,3 +1,6 @@
+import DataControls from './components/DataControls'
+import NextSteps from './components/NextSteps'
+import { generateNextSteps } from './utils'
 import { useState, useEffect } from 'react'
 import './App.css'
 import type { Profile, Activity } from './types'
@@ -75,13 +78,23 @@ export default function App() {
 
   const insights = generateInsights(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
 
+  // Super simple lightweight 'AI'
+  const nextSteps = generateNextSteps(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
+
+  const handleImport = (data: { profile: Profile; activities: Activity[] }) => {
+      setProfile(data.profile)
+      setActivities(data.activities)
+    }
+
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '32px 20px', fontFamily: 'system-ui, sans-serif', color: '#eee' }}>
       <h1 style={{ textAlign: 'center', marginBottom: 32 }}>Personal Learning Agent</h1>
 
       <ProfileComponent profile={profile} onUpdate={updateProfile} />
       <ActivityLogger profile={profile} onAdd={addActivity} />
+      <DataControls profile={profile} activities={activities} onImport={handleImport} />
       <Insights insights={insights} />
+      <NextSteps nextSteps={nextSteps} />
       <Summaries
         title="This Week"
         total={totalMinutesThisWeek}

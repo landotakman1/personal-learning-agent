@@ -53,3 +53,34 @@ export function generateInsights(
 
   return insights.slice(0, 3)
 }
+
+export function generateNextSteps(
+  profile: Profile,
+  weeklyTotals: Record<string, number>,
+  monthlyTotals: Record<string, number>,
+  totalMinutesThisWeek: number
+): string[] {
+  const steps: string[] = []
+  const goalsLower = profile.goals.toLowerCase()
+
+  if (totalMinutesThisWeek < 90) {
+    steps.push("Aim for at least 90 minutes of focused practice this week.")
+  }
+
+  profile.skillAreas.forEach(area => {
+    if (goalsLower.includes(area.toLowerCase()) && (weeklyTotals[area] || 0) < 45) {
+      steps.push(`Spend 30-45 minutes on ${area} to align with your stated goals.`)
+    }
+  })
+
+  const zeroThisMonth = profile.skillAreas.filter(area => (monthlyTotals[area] || 0) === 0)
+  if (zeroThisMonth.length > 0) {
+    steps.push(`Consider a short session on: ${zeroThisMonth.join(', ')}.`)
+  }
+
+  if (steps.length === 0) {
+    steps.push("Your recent activity looks balanced. Keep the momentum going.")
+  }
+
+  return steps.slice(0, 3)
+}

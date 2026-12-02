@@ -1,14 +1,14 @@
-import React from 'react'
-import { useState } from 'react'
+import React, { useState } from 'react'
 import type { Profile } from '../types'
+import { suggestSkillAreas } from '../lib/ai'
 
 const cardStyle: React.CSSProperties = {
   background: '#1e1e1e',
   border: '1px solid #333',
   borderRadius: 12,
-  boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
   padding: 24,
-  marginBottom: 24
+  marginBottom: 24,
+  boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
 }
 
 const inputStyle: React.CSSProperties = {
@@ -50,6 +50,8 @@ interface Props {
 
 export default function Profile({ profile, onUpdate }: Props) {
   const [newSkillArea, setNewSkillArea] = useState('')
+  const [suggesting, setSuggesting] = useState(false)
+  const [suggestions, setSuggestions] = useState<string[]>([])
 
   const addSkillArea = () => {
     const trimmed = newSkillArea.trim()
@@ -61,6 +63,23 @@ export default function Profile({ profile, onUpdate }: Props) {
   const removeSkillArea = (area: string) => {
     if (profile.skillAreas.length <= 1) return
     onUpdate('skillAreas', profile.skillAreas.filter(a => a !== area))
+  }
+
+  const handleSuggest = async () => {
+    setSuggesting(true)
+    try {
+      const result = await suggestSkillAreas(profile.background, profile.goals, profile.skillAreas)
+      setSuggestions(result)
+    } catch (err) {
+      alert('Could not get suggestions. Check your API key in .env and restart the dev server.')
+    }
+    setSuggesting(false)
+  }
+
+  const addSuggestion = (skill: string) => {
+    if (!profile.skillAreas.includes(skill)) {
+      onUpdate('skillAreas', [...profile.skillAreas, skill])
+    }
   }
 
   return (
@@ -102,7 +121,7 @@ export default function Profile({ profile, onUpdate }: Props) {
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 12 }}>
             <input
               placeholder="Add a skill area"
               value={newSkillArea}
@@ -111,6 +130,28 @@ export default function Profile({ profile, onUpdate }: Props) {
               style={{ ...inputStyle, maxWidth: 240 }}
             />
             <button onClick={addSkillArea} style={buttonStyle}>Add</button>
+          </div>
+
+          <div style={{ textAlign: 'center' }}>
+            <button onClick={handleSuggest} disabled={suggesting} style={buttonStyle}>
+              {suggesting ? 'Thinking...' : 'Suggest Skill Areas (AI)'}
+            </button>
+            {suggestions.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ color: '#aaa', marginBottom: 8, fontSize: 14 }}>Suggestions (click to add):</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                  {suggestions.map(s => (
+                    <button
+                      key={s}
+                      onClick={() => addSuggestion(s)}
+                      style={smallButtonStyle}
+                    >
+                      + {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

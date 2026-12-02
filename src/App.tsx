@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import type { Profile, Activity } from './types'
 import { getWeekStart, getMonthStart, generateInsights, generateNextSteps } from './utils'
@@ -105,7 +105,16 @@ export default function App() {
       {view === 'history' && (
         <>
           <Insights insights={insights} />
-          <NextSteps nextSteps={nextSteps} />
+         <NextSteps
+          nextSteps={nextSteps}
+          background={profile.background}
+          goals={profile.goals}
+          recentActivities={activities.slice(0, 10).map(a => ({
+            skillArea: a.skillArea,
+            minutes: a.minutes,
+            description: a.description
+          }))}
+        /> 
           <Summaries
             title="This Week"
             total={totalMinutesThisWeek}

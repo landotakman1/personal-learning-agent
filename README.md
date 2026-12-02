@@ -1,50 +1,45 @@
-# React + TypeScript + Vite
+# Personal Learning Agent
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A single-user web app for tracking learning activity by skill area, viewing weekly and monthly progress, and receiving AI-assisted suggestions based on your background and career goals.
 
-Currently, two official plugins are available:
+## Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+https://personal-learning-agent-roan.vercel.app/
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+- **Profile** - background, career goals, and editable skill areas
+- **Activity logging** - log study sessions with date, skill area, description, and minutes
+- **History & Summaries** - weekly and monthly totals, recent activity list (edit/delete), and insights
+- **AI suggestions** - suggest new skill areas and generate next steps (powered by Groq via a secure serverless function)
+- **Data export/import** - download or restore your profile and activities as JSON
+- **Multi-view navigation** - clean separation between Profile, Log Activity, and History
 
-- Configure the top-level `parserOptions` property like this:
+## Tech Stack
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+- React + TypeScript
+- Vite
+- Vercel (hosting + serverless functions)
+- localStorage for client-side persistence
+- Groq API for AI suggestions
+
+## Getting Started (local development)
+
+```bash
+git clone https://github.com/landotakman1/personal-learning-agent.git
+cd personal-learning-agent
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Project Structure
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+- `src/components/` - UI components (Profile, ActivityLogger, ActivityList, etc.)
+- `src/lib/ai.ts` - frontend calls to the serverless function
+- `api/ai.js` - Vercel serverless function that securely calls Groq
+- `src/types.ts` - shared TypeScript types
+- `src/utils.ts` - date helpers and rule-based insights
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## Capstone Context
+
+This project was built for CMPA 4304: Senior Capstone in Computing Applications at Texas Tech University

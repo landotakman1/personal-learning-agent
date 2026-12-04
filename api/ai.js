@@ -1,5 +1,25 @@
 const GROQ_API_KEY = process.env.GROQ_API_KEY
 
+function cleanAIResponse(text) {
+  // Try JSON first
+  try {
+    const parsed = JSON.parse(text)
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map(s => String(s).replace(/^["']|["']$/g, '').trim())
+        .filter(s => s.length > 10 && s.length < 200)
+        .slice(0, 3)
+    }
+  } catch {}
+
+  // Fallback: split lines and clean
+  return text
+    .split('\n')
+    .map(line => line.replace(/^[-*\d.)\s]+/, '').replace(/^["']|["']$/g, '').trim())
+    .filter(line => line.length > 15 && line.length < 180)
+    .slice(0, 3)
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
@@ -13,27 +33,26 @@ export default async function handler(req, res) {
 
   let prompt = ''
   if (type === 'suggest-skills') {
-    prompt = `You are a career and learning advisor. Based on the user's background and career goals, suggest 2-3 new skill areas they should consider tracking. Do not repeat existing ones. Keep suggestions practical and relevant.
+    prompt = `Suggest 2-3 new skill areas based on the user's background and goals. Do not repeat existing ones.
 
 Background: ${background || 'Not provided'}
-Career Goals: ${goals || 'Not provided'}
-Existing skill areas: ${(existing || []).join(', ') || 'None'}
+Goals: ${goals || 'Not provided'}
+Existing: ${(existing || []).join(', ') || 'None'}
 
-Return only a JSON array of short strings, nothing else.`
+Return ONLY a JSON array of short strings. Example: ["PostgreSQL", "System Design"]`
   } else if (type === 'next-steps') {
     const activitySummary = (recentActivities || [])
-      .slice(0, 8)
-      .map(a => `${a.skillArea}: ${a.minutes} min - ${a.description}`)
-      .join('\n')
+      .slice(0, 6)
+      .map(a => `${a.skillArea}: ${a.minutes}min`)
+      .join(', ')
 
-    prompt = `You are a learning coach. Suggest 2-3 short, specific, actionable next steps for the user. Tie them directly to their goals and recent activity. Keep each suggestion to one sentence.
+    prompt = `Give 2-3 short, specific next steps for this learner. Keep each under 120 characters.
 
 Background: ${background || 'Not provided'}
-Career Goals: ${goals || 'Not provided'}
-Recent activity:
-${activitySummary || 'No recent activity'}
+Goals: ${goals || 'Not provided'}
+Recent activity: ${activitySummary || 'none'}
 
-Return only a JSON array of strings, nothing else.`
+Return ONLY a JSON array of strings. No extra text. Example: ["Spend 30 min on system design patterns", "Log a PostgreSQL practice session"]`
   } else {
     return res.status(400).json({ error: 'Invalid type' })
   }
@@ -47,25 +66,31 @@ Return only a JSON array of strings, nothing else.`
       },
       body: JSON.stringify({
         model: 'openai/gpt-oss-20b',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.6,
-        max_tokens: 250
+        messages: [
+          { role: 'system', content: 'You return only valid JSON arrays of short strings. No markdown, no explanations.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.5,
+        max_tokens: 200
       })
     })
 
     if (!groqRes.ok) {
-      const err = await groqRes.text()
-      return res.status(500).json({ error: 'Groq request failed', details: err })
+      return res.status(500).json({ error: 'Groq request failed' })
     }
 
     const data = await groqRes.json()
     const text = data.choices[0].message.content.trim()
+    const result = cleanAIResponse(text)
 
-    let result
-    try {
-      result = JSON.parse(text)
-    } catch {
-      result = text.split('\n').map(s => s.replace(/^[-*]\s*/, '').trim()).filter(Boolean)
+    // Fallback if cleanup still fails
+    if (result.length === 0) {
+      return res.status(200).json({ 
+        result: [
+          'Review your goals and log one focused session this week',
+          'Pick one skill area and spend 30 minutes on a small practice task'
+        ] 
+      })
     }
 
     return res.status(200).json({ result })

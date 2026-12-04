@@ -52,6 +52,7 @@ export default function Profile({ profile, onUpdate }: Props) {
   const [newSkillArea, setNewSkillArea] = useState('')
   const [suggesting, setSuggesting] = useState(false)
   const [suggestions, setSuggestions] = useState<string[]>([])
+  const [suggestError, setSuggestError] = useState('')
 
   const addSkillArea = () => {
     const trimmed = newSkillArea.trim()
@@ -67,11 +68,17 @@ export default function Profile({ profile, onUpdate }: Props) {
 
   const handleSuggest = async () => {
     setSuggesting(true)
+    setSuggestError('')
     try {
       const result = await suggestSkillAreas(profile.background, profile.goals, profile.skillAreas)
-      setSuggestions(result)
+      if (result && result.length > 0) {
+        setSuggestions(result)
+      } else {
+        setSuggestError('No suggestions returned. Try again.')
+        setSuggestions([])
+      }
     } catch (err) {
-      alert('Could not get suggestions. Check your API key in .env and restart the dev server.')
+      setSuggestError('Could not get suggestions. Try again.')
     }
     setSuggesting(false)
   }
@@ -136,6 +143,9 @@ export default function Profile({ profile, onUpdate }: Props) {
             <button onClick={handleSuggest} disabled={suggesting} style={buttonStyle}>
               {suggesting ? 'Thinking...' : 'Suggest Skill Areas (AI)'}
             </button>
+            {suggestError && (
+              <p style={{ color: '#f87171', margin: '8px 0 0', fontSize: 14 }}>{suggestError}</p>
+            )}
             {suggestions.length > 0 && (
               <div style={{ marginTop: 12 }}>
                 <div style={{ color: '#aaa', marginBottom: 8, fontSize: 14 }}>Suggestions (click to add):</div>
@@ -158,3 +168,4 @@ export default function Profile({ profile, onUpdate }: Props) {
     </section>
   )
 }
+

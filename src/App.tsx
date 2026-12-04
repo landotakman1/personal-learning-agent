@@ -99,7 +99,6 @@ export default function App() {
     setView('history')
   }
 
-  // Calculations
   const weekStart = getWeekStart()
   const thisWeekActivities = activities.filter(a => new Date(a.date) >= weekStart)
   const weeklyTotals = thisWeekActivities.reduce((acc, a) => {
@@ -122,18 +121,26 @@ export default function App() {
   const isEmpty = activities.length === 0
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: '32px 20px', fontFamily: 'system-ui, sans-serif', color: '#eee' }}>
-      <h1 style={{ textAlign: 'center', marginBottom: 16 }}>Personal Learning Agent</h1>
+    <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 20px 48px', fontFamily: 'system-ui, sans-serif', color: '#eee' }}>
+      <header style={{ textAlign: 'center', marginBottom: 28 }}>
+        <h1 style={{ margin: '0 0 6px', fontSize: 28, fontWeight: 650, letterSpacing: '-0.02em' }}>
+          Personal Learning Agent
+        </h1>
+        <p style={{ margin: 0, color: '#9ca3af', fontSize: 15 }}>
+          Track skills, review progress, and get AI-guided next steps.
+        </p>
+      </header>
+
       <Nav current={view} onChange={setView} />
 
       {isEmpty && view === 'profile' && (
-        <div style={{ background: '#1a2332', border: '1px solid #3b82f6', borderRadius: 12, padding: 16, marginBottom: 20, textAlign: 'center' }}>
-          <p style={{ margin: '0 0 12px', fontSize: 15 }}>
-            New here? Load sample data to see the full experience (weekly summaries, insights, and AI suggestions).
+        <div style={{ background: '#1a2332', border: '1px solid #3b82f6', borderRadius: 12, padding: '18px 16px', marginBottom: 24, textAlign: 'center' }}>
+          <p style={{ margin: '0 0 14px', fontSize: 15, lineHeight: 1.5 }}>
+            New here? Load sample data to see weekly summaries, insights, and AI suggestions in action.
           </p>
           <button
             onClick={loadSampleData}
-            style={{ padding: '8px 16px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 500 }}
+            style={{ padding: '9px 18px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}
           >
             Load Sample Data
           </button>
@@ -168,13 +175,13 @@ export default function App() {
             title="This Week"
             total={totalMinutesThisWeek}
             totals={weeklyTotals}
-            emptyMessage="No activities logged this week yet. Log something to see your weekly breakdown."
+            emptyMessage="No activity this week yet. Log a short session to start building momentum."
           />
           <Summaries
             title="This Month"
             total={totalMinutesThisMonth}
             totals={monthlyTotals}
-            emptyMessage="No activities logged this month yet."
+            emptyMessage="Nothing logged this month. A few focused sessions will start to show here."
           />
           <ActivityList
             activities={activities}

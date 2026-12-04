@@ -4,17 +4,19 @@ const navStyle: React.CSSProperties = {
   display: 'flex',
   justifyContent: 'center',
   gap: 8,
-  marginBottom: 24
+  marginBottom: 28,
+  flexWrap: 'wrap'
 }
 
 const buttonStyle = (active: boolean): React.CSSProperties => ({
-  padding: '8px 16px',
+  padding: '9px 18px',
   background: active ? '#3b82f6' : '#2a2a2a',
   color: 'white',
-  border: 'none',
-  borderRadius: 6,
+  border: active ? '1px solid #3b82f6' : '1px solid #3a3a3a',
+  borderRadius: 8,
   cursor: 'pointer',
-  fontWeight: 500
+  fontWeight: 500,
+  fontSize: 14
 })
 
 type View = 'profile' | 'log' | 'history'

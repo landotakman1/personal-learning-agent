@@ -1,21 +1,21 @@
 import React from 'react'
 import type { Profile, Activity } from '../types'
 
-const buttonStyle: React.CSSProperties = {
-  padding: '8px 16px',
+const primaryButton: React.CSSProperties = {
+  padding: '9px 16px',
   background: '#3b82f6',
   color: 'white',
   border: 'none',
   borderRadius: 6,
   cursor: 'pointer',
-  fontWeight: 500
+  fontWeight: 600
 }
 
-const smallButtonStyle: React.CSSProperties = {
-  padding: '8px 16px',
-  background: '#444',
+const secondaryButton: React.CSSProperties = {
+  padding: '9px 16px',
+  background: '#2a2a2a',
   color: '#eee',
-  border: 'none',
+  border: '1px solid #444',
   borderRadius: 6,
   cursor: 'pointer',
   fontWeight: 500
@@ -61,9 +61,9 @@ export default function DataControls({ profile, activities, onImport, onLoadSamp
   }
 
   return (
-    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 24, flexWrap: 'wrap' }}>
-      <button onClick={exportData} style={buttonStyle}>Export Data</button>
-      <label style={smallButtonStyle}>
+    <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginBottom: 24, flexWrap: 'wrap' }}>
+      <button onClick={exportData} style={primaryButton}>Export Data</button>
+      <label style={{ ...secondaryButton, display: 'inline-block' }}>
         Import Data
         <input
           type="file"
@@ -73,7 +73,7 @@ export default function DataControls({ profile, activities, onImport, onLoadSamp
         />
       </label>
       {onLoadSample && (
-        <button onClick={onLoadSample} style={smallButtonStyle}>Load Sample Data</button>
+        <button onClick={onLoadSample} style={secondaryButton}>Load Sample Data</button>
       )}
     </div>
   )

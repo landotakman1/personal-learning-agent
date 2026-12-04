@@ -25,9 +25,10 @@ interface Props {
   profile: Profile
   activities: Activity[]
   onImport: (data: { profile: Profile; activities: Activity[] }) => void
+  onLoadSample?: () => void
 }
 
-export default function DataControls({ profile, activities, onImport }: Props) {
+export default function DataControls({ profile, activities, onImport, onLoadSample }: Props) {
   const exportData = () => {
     const data = { profile, activities }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -48,9 +49,9 @@ export default function DataControls({ profile, activities, onImport }: Props) {
         const data = JSON.parse(event.target?.result as string)
         if (data.profile && data.activities) {
           onImport(data)
-          alert('Data did indeed import successfully, YAY!')
+          alert('Data imported successfully.')
         } else {
-          alert('OOPS - Invalid backup file.')
+          alert('Invalid backup file.')
         }
       } catch {
         alert('Could not parse the file.')
@@ -60,7 +61,7 @@ export default function DataControls({ profile, activities, onImport }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 24 }}>
+    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 24, flexWrap: 'wrap' }}>
       <button onClick={exportData} style={buttonStyle}>Export Data</button>
       <label style={smallButtonStyle}>
         Import Data
@@ -71,6 +72,9 @@ export default function DataControls({ profile, activities, onImport }: Props) {
           style={{ display: 'none' }}
         />
       </label>
+      {onLoadSample && (
+        <button onClick={onLoadSample} style={smallButtonStyle}>Load Sample Data</button>
+      )}
     </div>
   )
 }

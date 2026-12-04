@@ -13,20 +13,20 @@ export default async function handler(req, res) {
 
   let prompt = ''
   if (type === 'suggest-skills') {
-    prompt = `You are a career and learning advisor. Based on the user's background and career goals, suggest 2-4 new skill areas they should consider tracking. Do not repeat existing ones.
+    prompt = `You are a career and learning advisor. Based on the user's background and career goals, suggest 2-3 new skill areas they should consider tracking. Do not repeat existing ones. Keep suggestions practical and relevant.
 
 Background: ${background || 'Not provided'}
 Career Goals: ${goals || 'Not provided'}
 Existing skill areas: ${(existing || []).join(', ') || 'None'}
 
-Return only a JSON array of strings, nothing else.`
+Return only a JSON array of short strings, nothing else.`
   } else if (type === 'next-steps') {
     const activitySummary = (recentActivities || [])
-      .slice(0, 10)
+      .slice(0, 8)
       .map(a => `${a.skillArea}: ${a.minutes} min - ${a.description}`)
       .join('\n')
 
-    prompt = `You are a learning coach. Suggest 2-3 specific, actionable next steps for the user based on their background, goals, and recent activity. Be concrete.
+    prompt = `You are a learning coach. Suggest 2-3 short, specific, actionable next steps for the user. Tie them directly to their goals and recent activity. Keep each suggestion to one sentence.
 
 Background: ${background || 'Not provided'}
 Career Goals: ${goals || 'Not provided'}
@@ -48,8 +48,8 @@ Return only a JSON array of strings, nothing else.`
       body: JSON.stringify({
         model: 'openai/gpt-oss-20b',
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: 300
+        temperature: 0.6,
+        max_tokens: 250
       })
     })
 

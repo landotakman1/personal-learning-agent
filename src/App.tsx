@@ -19,6 +19,32 @@ const defaultProfile: Profile = {
   skillAreas: ['TypeScript', 'React', 'System Design', 'AI/Agents']
 }
 
+const sampleProfile: Profile = {
+  background: 'Full-stack developer interested in AI-assisted tools and internal applications. Comfortable with TypeScript, React, and modern web tooling.',
+  goals: 'Build practical AI-powered products and deepen system design skills for a product builder role.',
+  skillAreas: ['TypeScript', 'React', 'System Design', 'AI/Agents', 'PostgreSQL']
+}
+
+function getSampleActivities(): Activity[] {
+  const today = new Date()
+  const daysAgo = (n: number) => {
+    const d = new Date(today)
+    d.setDate(d.getDate() - n)
+    return d.toISOString().split('T')[0]
+  }
+
+  return [
+    { id: 's1', date: daysAgo(1), skillArea: 'TypeScript', description: 'Reviewed advanced types and utility types', minutes: 45 },
+    { id: 's2', date: daysAgo(2), skillArea: 'React', description: 'Built a multi-view layout with component split', minutes: 60 },
+    { id: 's3', date: daysAgo(3), skillArea: 'AI/Agents', description: 'Tested Groq API and prompt design for next steps', minutes: 40 },
+    { id: 's4', date: daysAgo(4), skillArea: 'System Design', description: 'Sketched data flow for activity logging and summaries', minutes: 30 },
+    { id: 's5', date: daysAgo(6), skillArea: 'TypeScript', description: 'Refactored App.tsx into smaller components', minutes: 50 },
+    { id: 's6', date: daysAgo(8), skillArea: 'React', description: 'Added edit/delete for activities and skill areas', minutes: 35 },
+    { id: 's7', date: daysAgo(10), skillArea: 'AI/Agents', description: 'Moved API key to Vercel serverless function', minutes: 25 },
+    { id: 's8', date: daysAgo(12), skillArea: 'System Design', description: 'Planned weekly vs monthly aggregation logic', minutes: 40 }
+  ]
+}
+
 export default function App() {
   const [profile, setProfile] = useState<Profile>(defaultProfile)
   const [activities, setActivities] = useState<Activity[]>([])
@@ -66,6 +92,13 @@ export default function App() {
     setActivities(data.activities)
   }
 
+  const loadSampleData = () => {
+    if (activities.length > 0 && !confirm('This will replace your current data with sample data. Continue?')) return
+    setProfile(sampleProfile)
+    setActivities(getSampleActivities())
+    setView('history')
+  }
+
   // Calculations
   const weekStart = getWeekStart()
   const thisWeekActivities = activities.filter(a => new Date(a.date) >= weekStart)
@@ -86,15 +119,31 @@ export default function App() {
   const insights = generateInsights(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
   const nextSteps = generateNextSteps(profile, weeklyTotals, monthlyTotals, totalMinutesThisWeek)
 
+  const isEmpty = activities.length === 0
+
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '32px 20px', fontFamily: 'system-ui, sans-serif', color: '#eee' }}>
       <h1 style={{ textAlign: 'center', marginBottom: 16 }}>Personal Learning Agent</h1>
       <Nav current={view} onChange={setView} />
 
+      {isEmpty && view === 'profile' && (
+        <div style={{ background: '#1a2332', border: '1px solid #3b82f6', borderRadius: 12, padding: 16, marginBottom: 20, textAlign: 'center' }}>
+          <p style={{ margin: '0 0 12px', fontSize: 15 }}>
+            New here? Load sample data to see the full experience (weekly summaries, insights, and AI suggestions).
+          </p>
+          <button
+            onClick={loadSampleData}
+            style={{ padding: '8px 16px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 500 }}
+          >
+            Load Sample Data
+          </button>
+        </div>
+      )}
+
       {view === 'profile' && (
         <>
           <ProfileComponent profile={profile} onUpdate={updateProfile} />
-          <DataControls profile={profile} activities={activities} onImport={handleImport} />
+          <DataControls profile={profile} activities={activities} onImport={handleImport} onLoadSample={loadSampleData} />
         </>
       )}
 
@@ -105,21 +154,21 @@ export default function App() {
       {view === 'history' && (
         <>
           <Insights insights={insights} />
-         <NextSteps
-          nextSteps={nextSteps}
-          background={profile.background}
-          goals={profile.goals}
-          recentActivities={activities.slice(0, 10).map(a => ({
-            skillArea: a.skillArea,
-            minutes: a.minutes,
-            description: a.description
-          }))}
-        /> 
+          <NextSteps
+            nextSteps={nextSteps}
+            background={profile.background}
+            goals={profile.goals}
+            recentActivities={activities.slice(0, 10).map(a => ({
+              skillArea: a.skillArea,
+              minutes: a.minutes,
+              description: a.description
+            }))}
+          />
           <Summaries
             title="This Week"
             total={totalMinutesThisWeek}
             totals={weeklyTotals}
-            emptyMessage="No activities logged this week yet."
+            emptyMessage="No activities logged this week yet. Log something to see your weekly breakdown."
           />
           <Summaries
             title="This Month"
